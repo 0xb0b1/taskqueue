@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package taskqueue.v1;
+
+option go_package = "github.com/0xb0b1/taskqueue/internal/api/grpc/proto";
+
+import "google/protobuf/timestamp.proto";
+
+service TaskQueueService {
+  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+  rpc DeleteJob(DeleteJobRequest) returns (DeleteJobResponse);
+  rpc GetJobResult(GetJobResultRequest) returns (GetJobResultResponse);
+  rpc ListQueueJobs(ListQueueJobsRequest) returns (ListQueueJobsResponse);
+  rpc GetQueueStats(GetQueueStatsRequest) returns (GetQueueStatsResponse);
+}
+
+message Job {
+  string id = 1;
+  string queue = 2;
+  string type = 3;
+  bytes payload = 4;
+  string status = 5;
+  int32 priority = 6;
+  int32 max_retries = 7;
+  int32 retry_count = 8;
+  string last_error = 9;
+  google.protobuf.Timestamp scheduled_at = 10;
+  google.protobuf.Timestamp started_at = 11;
+  google.protobuf.Timestamp completed_at = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  map<string, string> metadata = 15;
+}
+
+message JobResult {
+  string job_id = 1;
+  bool success = 2;
+  bytes output = 3;
+  string error = 4;
+  int64 duration_ms = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message QueueStats {
+  string queue = 1;
+  int64 pending = 2;
+  int64 scheduled = 3;
+  int64 running = 4;
+  int64 completed = 5;
+  int64 failed = 6;
+  int64 dead = 7;
+  google.protobuf.Timestamp last_updated = 8;
+}
+
+message CreateJobRequest {
+  string queue = 1;
+  string type = 2;
+  bytes payload = 3;
+  int32 priority = 4;
+  int32 max_retries = 5;
+  google.protobuf.Timestamp scheduled_at = 6;
+  map<string, string> metadata = 7;
+}
+
+message CreateJobResponse {
+  Job job = 1;
+}
+
+message GetJobRequest {
+  string id = 1;
+}
+
+message GetJobResponse {
+  Job job = 1;
+}
+
+message DeleteJobRequest {
+  string id = 1;
+}
+
+message DeleteJobResponse {
+  bool success = 1;
+}
+
+message GetJobResultRequest {
+  string job_id = 1;
+}
+
+message GetJobResultResponse {
+  JobResult result = 1;
+}
+
+message ListQueueJobsRequest {
+  string queue = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListQueueJobsResponse {
+  repeated Job jobs = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message GetQueueStatsRequest {
+  string queue = 1;
+}
+
+message GetQueueStatsResponse {
+  QueueStats stats = 1;
+}
